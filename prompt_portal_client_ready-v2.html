@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة البرومبتات التنفيذية | بوابة العميل ولوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-sidebar: #0e1422;
+      --bg-surface: #131b2e;
+      --bg-card: #182238;
+      --bg-elevated: #202d48;
+      --border: #273552;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.14);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      line-height: 1.65;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      gap: 18px;
+      flex-shrink: 0;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 17px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-info h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .brand-info span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-group-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+      width: 100%;
+      transition: all 0.16s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #fff;
+    }
+
+    .nav-count {
+      font-size: 0.74rem;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-item.active .nav-count {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(19, 27, 46, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .content-body {
+      padding: 26px 28px 48px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #052e16;
+    }
+    .btn-accent:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.79rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #162038 0%, #111827 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-text {
+      max-width: 680px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero-text h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .hero-text p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-bottom: 20px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .stat-box .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box .stat-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .section-title-bar h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .cat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cat-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      background: var(--bg-card);
+    }
+
+    .cat-card h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .cat-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .cat-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .step-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .step-card h4 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .prompt-list-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 120px);
+      position: sticky;
+      top: 78px;
+    }
+
+    @media (max-width: 1080px) {
+      .prompt-list-panel {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .cards-scroll {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-left: 3px;
+    }
+
+    .p-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .p-card:hover {
+      border-color: var(--primary);
+    }
+
+    .p-card.active {
+      border-color: var(--primary);
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.18), var(--bg-card));
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .p-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+
+    .p-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .p-cat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .p-card-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .p-card-goal {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .executor-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .exec-head {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exec-head h2 {
+      font-size: 1.3rem;
+      margin-top: 6px;
+    }
+
+    .exec-head p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .vars-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+    }
+
+    .vars-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .vars-head h3 {
+      font-size: 0.93rem;
+    }
+
+    .vars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 11px;
+    }
+
+    .var-item label {
+      display: block;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .var-item input {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .var-item input:focus {
+      border-color: var(--primary);
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      min-height: 270px;
+      background: #070a12;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      resize: vertical;
+      outline: none;
+    }
+
+    .prompt-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .action-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .admin-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .admin-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--bg-card);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #cbd5e1;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.89rem;
+      outline: none;
+    }
+
+    .form-group textarea {
+      min-height: 185px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .share-link-box {
+      background: #070a12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      word-break: break-all;
+      max-height: 110px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transform: translateY(130%);
+      opacity: 0;
+      transition: all 0.24s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        position: fixed;
+        right: -300px;
+        top: 0;
+        height: 100vh;
+        transition: right 0.25s ease;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.6);
+      }
+      .sidebar.open {
+        right: 0;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-box">
+      <div class="brand-icon">PE</div>
+      <div class="brand-info">
+        <h1 id="brandTitle">مكتبة الأوامر التنفيذية</h1>
+        <span id="brandSubtitle">منصة العميل المعتمدة (20 برومبت)</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-group-label">القائمة الرئيسية</div>
+      <div class="nav-list">
+        <button class="nav-item active" data-nav="home">
+          <span>🏠 الصفحة الرئيسية</span>
+        </button>
+        <button class="nav-item" data-nav="start">
+          <span>🧭 ابدأ هنا</span>
+        </button>
+        <button class="nav-item" data-nav="all">
+          <span>📚 جميع البرومبتات</span>
+          <span class="nav-count" id="countAll">20</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-group-label">أقسام المكتبة</div>
+      <div class="nav-list" id="categoryNavList"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="nav-group-label" style="padding:0;">الإدارة والمشاركة</div>
+      <button class="nav-item" data-nav="dashboard">
+        <span>⚙️ لوحة التحكم (Dashboard)</span>
+      </button>
+      <button class="btn btn-accent btn-sm" id="btnOpenShareModal" style="width:100%;">
+        🔗 نسخ رابط المشاركة للعميل
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <button class="btn btn-secondary btn-sm mobile-menu-btn" id="btnToggleSidebar">☰ القائمة</button>
+        <span class="status-dot"></span>
+        <span id="currentViewLabel">الصفحة الرئيسية</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="btnQuickDashboard">⚙️ لوحة التحكم</button>
+        <button class="btn btn-primary btn-sm" id="btnQuickShare">🔗 مشاركة الرابط مع العميل</button>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <section class="view-section active" id="view-home">
+        <div class="hero-card">
+          <div class="hero-text">
+            <span class="hero-badge" id="heroBadge">نسخة مرخّصة جاهزة للتنفيذ الفوري</span>
+            <h2 id="heroHeading">مرحبًا بك في مكتبة البرومبتات الاحترافية</h2>
+            <p id="heroDesc">مساحة عمل متكاملة تضم 20 برومبتًا مصممًا بمنهجية هندسة الأوامر، مقسمة على 5 مسارات عملية مع تعبئة تلقائية للمتغيرات ولوحة تحكم كاملة للتعديل والإدارة.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="navigateTo('start')">🧭 ابدأ هنا (دليل التشغيل)</button>
+              <button class="btn btn-secondary" onclick="navigateTo('all')">📚 استعراض جميع البرومبتات (20)</button>
+              <button class="btn btn-secondary" onclick="navigateTo('dashboard')">⚙️ فتح لوحة التحكم</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">إجمالي البرومبتات الجاهزة</div>
+            <div class="stat-val" id="statTotalPrompts">20</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">الأقسام المتخصصة</div>
+            <div class="stat-val">5 أقسام</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">حالة المزامنة والرابط</div>
+            <div class="stat-val" style="color:var(--accent); font-size:1.15rem;">جاهز للمشاركة الفورية</div>
+          </div>
+        </div>
+
+        <div class="section-title-bar">
+          <h3>تصفّح حسب القسم المتخصص</h3>
+        </div>
+        <div class="cat-grid" id="homeCategoryCards"></div>
+      </section>
+
+      <section class="view-section" id="view-start">
+        <div class="hero-card" style="padding:24px;">
+          <div class="hero-text">
+            <span class="hero-badge">دليل الاستخدام السريع</span>
+            <h2>كيف تحصل على أفضل نتيجة من هذه المكتبة؟</h2>
+            <p style="margin-bottom:0;">اتبع هذه الخطوات الأربع لتشغيل أي برومبت بدقة عالية دون الحاجة لخبرة برمجية مسبقة.</p>
+          </div>
+        </div>
+
+        <div class="guide-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h4>ابدأ ببرومبت تعريف العلامة</h4>
+            <p>افتح قسم <strong>📱المحتوى والسوشال ميديا</strong> واختر برومبت <strong>«٠ — تعريف العلامة»</strong> أولًا لتغذية الذكاء الاصطناعي بهوية مشروعك وجمهورك.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h4>اختر القسم المناسب لمهمتك</h4>
+            <p>انتقل من القائمة الجانبية إلى القسم المطلوب (الإنتاجية، البيانات، التعليم، المحتوى، أو الأعمال) واختر البرومبت المخصص.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h4>املأ حقول المتغيرات فقط</h4>
+            <p>ستظهر لك خانات تلقائية لكل متغير <code>[...]</code>. اكتب بياناتك فيها وسيقوم الموقع بتجميع النص النهائي جاهزًا للنسخ.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h4>عدّل أو شارك من لوحة التحكم</h4>
+            <p>يمكنك تعديل أي برومبت أو اسم المكتبة من <strong>لوحة التحكم</strong> ثم نسخ رابط المشاركة لإرساله لعميلك بكامل التعديلات.</p>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openSpecificPrompt(1)">الانتقال الآن إلى «٠ — تعريف العلامة»</button>
+          <button class="btn btn-secondary" onclick="navigateTo('all')">تصفح كافة الأقسام</button>
+        </div>
+      </section>
+
+      <section class="view-section" id="view-studio">
+        <div class="studio-grid">
+          <div class="prompt-list-panel">
+            <input type="text" class="search-input" id="studioSearchInput" placeholder="ابحث داخل هذا القسم..." />
+            <div class="cards-scroll" id="studioCardsList"></div>
+          </div>
+
+          <div class="executor-panel">
+            <div class="exec-head">
+              <div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <span class="p-badge" id="execIndex">#1</span>
+                  <span class="hero-badge" style="margin:0;" id="execCategory">📱المحتوى والسوشال ميديا</span>
+                </div>
+                <h2 id="execTitle">عنوان البرومبت</h2>
+                <p id="execGoal">وصف الهدف</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-secondary btn-sm" id="btnEditInStudio">تعديل</button>
+              </div>
+            </div>
+
+            <div class="vars-box">
+              <div class="vars-head">
+                <h3>مدخلات التخصيص التلقائية (المتغيرات)</h3>
+                <button class="btn btn-secondary btn-sm" id="btnClearVars">مسح الحقول</button>
+              </div>
+              <div class="vars-grid" id="execVarsGrid"></div>
+            </div>
+
+            <div>
+              <div class="vars-head">
+                <h3>نص البرومبت الجاهز للتنفيذ</h3>
+                <span style="font-size:0.79rem; color:var(--text-muted);" id="execCharCount">0 حرف</span>
+              </div>
+              <textarea id="execOutput" class="prompt-textarea" spellcheck="false"></textarea>
+            </div>
+
+            <div class="action-strip">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-accent" id="btnCopyReady">نسخ البرومبت الجاهز</button>
+                <button class="btn btn-primary" id="btnRunClaude">نسخ وفتح Claude</button>
+                <button class="btn btn-secondary" id="btnRunChatGPT">نسخ وفتح ChatGPT</button>
+              </div>
+              <span style="font-size:0.78rem; color:var(--text-muted);">جميع التعديلات تُحفظ تلقائيًا</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view-section" id="view-dashboard">
+        <div class="admin-card" style="margin-bottom: 20px;">
+          <div class="admin-toolbar">
+            <div>
+              <h2 style="font-size:1.2rem;">لوحة التحكم وإعدادات الموقع للعميل</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted);">عدّل اسم الموقع، أضف أو عدّل البرومبتات، ثم انسخ الرابط الذكي لإرساله للعميل.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btnDashAddPrompt">+ إضافة برومبت جديد</button>
+              <button class="btn btn-accent btn-sm" id="btnDashShareLink">🔗 توليد ونسخ رابط العميل</button>
+              <button class="btn btn-secondary btn-sm" id="btnDashExportJson">تصدير JSON</button>
+              <button class="btn btn-secondary btn-sm" id="btnDashImportJson">استيراد JSON</button>
+              <input type="file" id="dashImportFile" accept=".json" style="display:none;" />
+              <button class="btn btn-danger btn-sm" id="btnDashReset">استعادة الافتراضي</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+            <div class="form-group" style="margin:0;">
+              <label>اسم الموقع / المكتبة الظاهر للعميل</label>
+              <input type="text" id="dashSiteTitle" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>العنوان الفرعي / اسم العميل المرخّص له</label>
+              <input type="text" id="dashSiteSubtitle" />
+            </div>
+            <div class="form-group" style="margin:0; display:flex; align-items:flex-end;">
+              <button class="btn btn-primary" id="btnSaveSiteMeta" style="width:100%;">حفظ بيانات الهوية</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-toolbar" style="margin-bottom:12px;">
+            <h3 style="font-size:1.05rem;">إدارة البرومبتات والأقسام (<span id="dashCountLabel">20</span> برومبت)</h3>
+            <input type="text" class="search-input" id="dashSearchInput" placeholder="بحث سريع في الجدول..." style="max-width:280px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:55px;">#</th>
+                  <th>عنوان البرومبت</th>
+                  <th>القسم المخصص</th>
+                  <th>الهدف</th>
+                  <th style="width:170px;">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="dashTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="promptModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalHeading">تعديل البرومبت</h3>
+        <button class="btn btn-secondary btn-sm" id="btnClosePromptModal">إغلاق</button>
+      </div>
+      <form id="promptForm">
+        <input type="hidden" id="formPromptId" />
+        <div class="form-group">
+          <label>عنوان البرومبت</label>
+          <input type="text" id="formTitle" required />
+        </div>
+        <div class="form-group">
+          <label>القسم المخصص</label>
+          <select id="formCategory" required>
+            <option value="⚡العمل والإنتاجية">⚡العمل والإنتاجية</option>
+            <option value="📊الملفات والبيانات">📊الملفات والبيانات</option>
+            <option value="🎓التعليم والتعلّم">🎓التعليم والتعلّم</option>
+            <option value="📱المحتوى والسوشال ميديا">📱المحتوى والسوشال ميديا</option>
+            <option value="🚀الأعمال والمشاريع الصغيرة">🚀الأعمال والمشاريع الصغيرة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الهدف / المخرج المتوقع</label>
+          <input type="text" id="formGoal" required />
+        </div>
+        <div class="form-group">
+          <label>نص البرومبت الكامل (ضع المتغيرات بين أقواس مربعة مثل [المنصة])</label>
+          <textarea id="formPromptText" required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-secondary" id="btnCancelPromptModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>🔗 رابط المشاركة الذكي للعميل</h3>
+        <button class="btn btn-secondary btn-sm" id="btnCloseShareModal">إغلاق</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+        يحتوي هذا الرابط على جميع برومبتاتك وتعديلاتك مدمجة داخله؛ عند رفعه على استضافة مجانية (مثل Netlify Drop أو GitHub Pages) وإرسال الرابط للعميل سيفتح لديه الموقع كاملًا مع لوحة التحكم.
+      </p>
+      <div class="share-link-box" id="generatedShareUrl"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+        <button class="btn btn-secondary" id="btnDownloadStandaloneHtml">⬇️ تنزيل نسخة HTML محدثة</button>
+        <button class="btn btn-accent" id="btnCopyShareUrl">📋 نسخ الرابط</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATEGORIES = [
+      {
+        name: "⚡العمل والإنتاجية",
+        desc: "تنظيم الوقت، تقسيم الأهداف، المراسلات التنفيذية، وأتمتة المهام اليومية."
+      },
+      {
+        name: "📊الملفات والبيانات",
+        desc: "تلخيص التقارير، تحليل الجداول، معادلات Excel و Sheets، ومقارنة العقود."
+      },
+      {
+        name: "🎓التعليم والتعلّم",
+        desc: "تبسيط المفاهيم المعقدة، خطط التعلم الذاتي، توليد الاختبارات، وتعلم اللغات."
+      },
+      {
+        name: "📱المحتوى والسوشال ميديا",
+        desc: "تعريف العلامة، خطط المحتوى الأسبوعية، سكربتات الريلز والكاروسيل، والكابتشن."
+      },
+      {
+        name: "🚀الأعمال والمشاريع الصغيرة",
+        desc: "صياغة العروض التسويقية، تحليل المنافسين، صفحات الهبوط، وخطط الإطلاق."
+      }
+    ];
+
+    const DEFAULT_PROMPTS = [
+  {
+    "id": 1,
+    "title": "٠ — تعريف العلامة",
+    "category": "📱المحتوى والسوشال ميديا",
+    "goal": "بناء ذاكرة مرجعية ثابتة عن العلامة التجارية يعتمد عليها كل محتوى أو مخرج لاحق.",
+    "prompt": "٠ — تعريف العلامة\nالمُخرج: ذاكرة كاملة عن علامتك يبني عليها كل ما يأتي.\n\nقبل أن نبدأ، خزّن المعلومات التالية عن علامتي واعتمدها في كل ما يأتي:\n\n- اسم الحساب/العلامة: [@حسابك]\n- المجال: [مثال: تعليم الذكاء الاصطناعي بالعربي]\n- الجمهور المستهدف: [مثال: عرب مهتمون بالـ AI — أغلبهم معلمون وموظفون]\n- المنصة: [إنستغرام / تيك توك / ...]\n- لغة المحتوى: [مثال: عربي — فصحى للكاروسيل، ولهجة (حدّد لهجتك) للريلز]\n- أسماء الأدوات والمصطلحات التقنية تُكتب بالإنجليزية كما هي: Claude, Excel…\n- الهوية البصرية: خلفية [hex] · أساسي [hex] · ثانوي [hex] · لون النص [hex] · الخط [اسمه]\n- الكلمات المفتاحية للـ CTA: [مثال: \"برومبت\" / \"أمثلة\" / \"دورة\"]\n- هدفي من المحتوى: [مثال: بناء وعي ثم بيع منتج/دورة]\n- نبرة الصوت: [مثال: مباشرة، ودودة، واثقة، بدون مبالغة أو ضغط]\n\nقواعد ثابتة لكل المخرجات:\n— لا تختلق أي رقم أو ادعاء؛ إن لم تكن متأكدًا فاسألني.\n— التزم بنبرتي ولغتي تمامًا.\n— أسلوب تنفيذي مباشر، بلا حشو.\n\nأكّد أنك خزّنت المعلومات، ثم ابدأ معي خطوة بخطوة."
+  },
+  {
+    "id": 2,
+    "title": "خطة محتوى الأسبوع",
+    "category": "📱المحتوى والسوشال ميديا",
+    "goal": "إعداد جدول محتوى أسبوعي (7 أيام) يوازن بين القيمة والوصول وتحويل المتابعين نحو الهدف.",
+    "prompt": "خطة محتوى الأسبوع\nالمُخرج: جدول ٧ أيام جاهز للتنفيذ.\n\nتصرف كمدير سوشال ميديا محترف.\n\nصمّم لي خطة محتوى لأسبوع واحد (٧ أيام) لحسابي على [المنصة]، مرتبطة بهدفي وهو [هدفي من المحتوى] وموجهة إلى [الجمهور المستهدف].\n\nقدّمها في جدول واضح أنفّذه مباشرة، بعمود لكل من:\n\n- اليوم\n- نوع المحتوى: نوّع بين ريلز / كاروسيل / منشور / ستوري\n- فكرة المنشور: محددة، ليست عامة\n- الدعوة للتفاعل أو الكلمة المفتاحية CTA\n- أفضل وقت نشر\n\nالشروط:\n— وازن بين محتوى يبني القيمة والثقة ومحتوى يخدم هدفي.\n— كثّف الريلز لأنها الأعلى وصولًا.\n— ابدأ كل فكرة من زاوية تخص جمهوري، لا فكرة عامة.\n— أنهِ الخطة بسطر يلخّص استراتيجية الأسبوع."
+  },
+  {
+    "id": 3,
+    "title": "سكربتات الريلز والكاروسيل",
+    "category": "📱المحتوى والسوشال ميديا",
+    "goal": "تحويل خطة المحتوى الأسبوعية إلى سكربتات كاملة للريلز والكاروسيل مع تفاصيل المشاهد والسلايدات.",
+    "prompt": "سكربتات الريلز والكاروسيل\nالمُخرج: سكربت كامل لكل ريلز وكاروسيل في الخطة.\n\nتصرف ككاتب سكربت فيديوهات قصيرة محترف.\n\nاكتب سكربت لكل ريلز وكل كاروسيل في خطة الأسبوع التالية:\n[خطة الأسبوع أو المنشورات المطلوبة]\n\nلكل ريلز (٣٠–٦٠ ثانية):\n- خطّاف قوي في أول ٣ ثوانٍ: ادعاء جريء، سؤال، أو نتيجة برقم.\n- ٣ نقاط سريعة ومشوّقة، كل نقطة جملة أو اثنتان.\n- ختام بدعوة واضحة: متابعة / تعليق بالكلمة المفتاحية [الكلمة المفتاحية للـ CTA].\n- لكل مشهد: اقترح النص الظاهر على الشاشة + اللقطة المساندة B-roll / تسجيل شاشة.\n\nلكل كاروسيل:\n- سلايد بسلايد: سلايد خطّاف ← سلايدات محتوى، فكرة واحدة بكل ساليد ← سلايد CTA.\n\nالشروط:\n— استخدم لهجتي ([لهجة الريلز]) في الريلز، والفصحى في الكاروسيل.\n— استخدم الكلمات المفتاحية المعتمدة في الـ CTA.\n— لا تختلق أي رقم أو ادعاء؛ اكتفِ بالمؤكد."
+  },
+  {
+    "id": 4,
+    "title": "كابتشن عالي التحويل وإعادة التدوير",
+    "category": "📱المحتوى والسوشال ميديا",
+    "goal": "كتابة وصف منشورات يحفّز على الحفظ والتعليق بالكلمة المفتاحية وتحويل الأفكار لأشكال متعددة.",
+    "prompt": "الدور: كاتب محتوى تسويقي (Copywriter) متخصص في منصات التواصل الاجتماعي.\nالسياق والهدف: اكتب كابتشن احترافي لمنشور من نوع [نوع المنشور] مبني على الفكرة/السكربت التالي: [فكرة المنشور أو السكربت]، موجه إلى [الجمهور المستهدف]، بهدف دفع القارئ إلى الحفظ أو التفاعل والتعليق بالكلمة المفتاحية [الكلمة المفتاحية للـ CTA].\nالقيود:\n- ابدأ بسطر افتتاحي واضح يشد الانتباه خلال أول ثانيتين من القراءة.\n- استخدم فقرات قصيرة وواضحة تسهل القراءة السريعة.\n- لا تستخدم عبارات مبالغ فيها أو وعود غير مؤكدة أو أرقام مختلقة.\n- التزم بنبرة الصوت المعتمدة للعلامة وتجنب الحشو.\nصيغة المخرجات:\n1. نسختان من الكابتشن (نسخة مباشرة مختصرة، ونسخة تفصيلية تعليمية).\n2. قائمة من 5 إلى 8 وسوم (Hashtags) دقيقة مرتبطة بالمجال والجمهور فقط."
+  },
+  {
+    "id": 5,
+    "title": "جدولة اليوم ونظام الأولويات حسب الطاقة",
+    "category": "⚡العمل والإنتاجية",
+    "goal": "تنظيم يوم عمل واقعي يوازن بين المهام العميقة والتنفيذ السريع والراحة دون إرهاق.",
+    "prompt": "الدور: مستشار إنتاجية وإدارة وقت عملي (Practical Productivity Advisor).\nالسياق والهدف: رتّب جدولًا يوميًا واقعيًا لقائمة المهام التالية: [قائمة المهام لليوم] ضمن [الساعات المتاحة] وبما يتوافق مع [مستوى الطاقة أو الأولوية القصوى لليوم].\nالقيود:\n- لا تحشر عددًا غير واقعي من المهام في وقت ضيق.\n- افصل بين المهام التي تتطلب تركيزًا عاليًا والمهام الروتينية الخفيفة.\n- لا تختلق أوقاتًا أو التزامات لم تُذكر.\nصيغة المخرجات:\n- جدول زمني مقترح لليوم (فترات واضحة + المهمة + مدة تقديرية).\n- قاعدة \"المهمة الأهم أولًا\" (Top 1 Priority) لليوم.\n- ملاحظة قصيرة لتجنب التشتت أو الإرهاق أثناء التنفيذ."
+  },
+  {
+    "id": 6,
+    "title": "تحويل هدف كبير إلى خطة تنفيذ مقسّمة",
+    "category": "⚡العمل والإنتاجية",
+    "goal": "تفكيك هدف أو مشروع إلى مراحل ومهام ملموسة بأولويات واضحة دون تسويف.",
+    "prompt": "الدور: مدير مشاريع وتخطيط تشغيلي (Operations & Project Planner).\nالسياق والهدف: حوّل الهدف التالي: [الهدف أو المشروع المطلوب تنفيذه] إلى خطة عمل عملية خلال [الإطار الزمني المتاح] مع مراعاة: [الموارد أو القيود الحالية].\nالقيود:\n- قسّم العمل إلى خطوات ملموسة يمكن إنجازها فعليًا لا إلى عبارات عامة دون تفصيل.\n- راعِ التسلسل المنطقي والاعتمادية بين المهام.\n- لا تختلق موارد أو ميزانيات أو مدة زمنية غير مذكورة.\nصيغة المخرجات:\n- مراحل زمنية تتضمن: المرحلة، المهام التنفيذية، والمخرج المتوقع لكل مرحلة.\n- تحديد أول 3 مهام يجب البدء بها اليوم.\n- أبرز المخاطر أو المعوقات المحتملة وكيفية التعامل معها."
+  },
+  {
+    "id": 7,
+    "title": "صياغة الرسائل والاجتماعات المهنية الحاسمة",
+    "category": "⚡العمل والإنتاجية",
+    "goal": "كتابة رسائل بريد إلكتروني أو أجندة اجتماع مختصرة وواضحة تضمن اتخاذ قرار سريع.",
+    "prompt": "الدور: مساعد تنفيذي ومدير تواصل مؤسسي (Executive Communications Specialist).\nالسياق والهدف: اكتب [نوع المراسلة: بريد إلكتروني، رسالة متابعة، أو أجندة اجتماع] موجهة إلى [الطرف المستلم ودوره] بخصوص [الموضوع الأساسي] لتحقيق النتيجة التالية: [القرار أو الإجراء المطلوب].\nالقيود:\n- ادخل في صلب الموضوع من الجملة الأولى دون مقدمات مطولة.\n- استخدم نقاطًا واضحة ومحددة.\n- لا تختلق وعودًا أو مواعيد غير مذكورة في المعطيات.\nصيغة المخرجات:\n- عنوان واضح ومباشر للرسالة أو الاجتماع.\n- النص الكامل الجاهز للإرسال بصيغة مهنية.\n- سطر ختامي يحدد الخطوة التالية والمسؤول عنها."
+  },
+  {
+    "id": 8,
+    "title": "أتمتة المهام المتكررة وبناء سير عمل ذكي",
+    "category": "⚡العمل والإنتاجية",
+    "goal": "رسم خطوات سير عمل مؤتمت يربط المدخلات بالمعالجة والمخرجات لتوفير ساعات العمل اليدوي.",
+    "prompt": "الدور: مهندس أتمتة وسير عمل ذكي (Workflow & Automation Architect).\nالسياق والهدف: صمّم سير عمل مؤتمت يحوّل العملية التالية: [العملية اليدوية الحالية المراد أتمتتها] إلى مخرج نهائي واضح وهو [المخرج النهائي المطلوب] باستخدام [الأدوات أو المنصات المتاحة].\nالقيود:\n- صف كل خطوة بوضوح: المُدخل (Input)، المعالجة (Processing)، والمُخرج (Output).\n- حدد النقاط التي تتطلب مراجعة بشرية لتجنب الأخطاء.\n- لا تفترض وجود تكاملات أو ميزات غير مؤكدة في الأدوات المذكورة.\nصيغة المخرجات:\n- مخطط خطوات متسلسل من البداية إلى النهاية.\n- قائمة الحالات الاستثنائية وكيفية معالجتها.\n- نص برومبت أو قاعدة معالجة جاهزة لخطوة الذكاء الاصطناعي داخل السير."
+  },
+  {
+    "id": 9,
+    "title": "تلخيص الملفات والتقارير الطويلة إلى قرارات",
+    "category": "📊الملفات والبيانات",
+    "goal": "استخلاص الخلاصة التنفيذية والنتائج والخطوات العملية من أي ملف أو نص طويل بدقة.",
+    "prompt": "الدور: باحث ومحلل معلومات تنفيذي (Executive Research Synthesizer).\nالسياق والهدف: لخّص وحلّل النص/الملف التالي: [النص أو التقرير المرفق] لخدمة هدف [الهدف من القراءة أو التطبيق] وفق [مستوى الإيجاز المطلوب].\nالقيود:\n- التزم التزامًا صارمًا بما ورد في النص ولا تضف معلومات خارجية أو أرقامًا مختلقة.\n- حافظ على الدقة الفنية والمصطلحات الأساسية دون تبسيط مخلّ.\n- تجنب المقدمات الطويلة والانطباعات الشخصية غير المطلوبة.\nصيغة المخرجات:\n- ملخص تنفيذي في 4 إلى 6 نقاط مركّزة.\n- أبرز الأرقام أو الحقائق الرئيسية الواردة في النص كما هي.\n- قائمة خطوات عملية يمكن تطبيقها فورًا بناءً على الملف."
+  },
+  {
+    "id": 10,
+    "title": "تحليل الجداول والبيانات واستخراج المؤشرات",
+    "category": "📊الملفات والبيانات",
+    "goal": "قراءة البيانات الرقمية أو جداول المبيعات والأداء لاستخراج الأنماط والتوصيات العملية.",
+    "prompt": "الدور: محلل بيانات وأعمال (Data & Business Analyst).\nالسياق والهدف: حلّل البيانات التالية: [البيانات أو الجدول المرفق] لفهم [السؤال أو المؤشر المطلوب قياسه] خلال الفترة [الفترة الزمنية].\nالقيود:\n- اعتمد حصريًا على الأرقام المعطاة ولا تختلق أي أرقام أو نسب غير موجودة.\n- فرّق بوضوح بين الحقيقة الرقمية المباشرة والاستنتاج التحليلي.\n- اذكر أي نقص في البيانات قد يؤثر على دقة القرار.\nصيغة المخرجات:\n- أبرز 5 ملاحظات رقمية رئيسية من البيانات.\n- نقاط القوة والخلل الظاهرة في الأرقام.\n- 3 توصيات عملية مبنية مباشرة على التحليل."
+  },
+  {
+    "id": 11,
+    "title": "تنظيف البيانات وبناء معادلات Excel و Google Sheets",
+    "category": "📊الملفات والبيانات",
+    "goal": "كتابة معادلات دقيقة جاهزة للنسخ وتنظيم الجداول وحل أخطاء الصيغ في الجداول الإلكترونية.",
+    "prompt": "الدور: خبير جداول بيانات وأتمتة تقارير (Excel & Google Sheets Specialist).\nالسياق والهدف: أحتاج إلى [المطلوب: معادلة، تنظيم جدول، أو حل خطأ] في برنامج [Excel أو Google Sheets] بناءً على وصف الأعمدة التالي: [وصف الأعمدة والبيانات] لتحقيق النتيجة: [النتيجة المطلوبة].\nالقيود:\n- اكتب المعادلة بصيغة صحيحة تمامًا وجاهزة للنسخ واللصق المباشر.\n- وضّح ما يجب تعديله في نطاق الخلايا (Ranges) حسب ملف المستخدم.\n- لا تستخدم دوال غير مدعومة في البرنامج المحدد.\nصيغة المخرجات:\n- المعادلة الجاهزة داخل مربع كود.\n- شرح مبسط في 3 أسطر لكيفية عمل المعادلة.\n- طريقة التحقق من عدم وجود أخطاء عند سحب المعادلة لباقي الصفوف."
+  },
+  {
+    "id": 12,
+    "title": "مقارنة الملفات والعروض واستخراج الفروقات",
+    "category": "📊الملفات والبيانات",
+    "goal": "مقارنة عقدين أو عرضي أسعار أو ملفين لاستخراج البنود المتطابقة والمختلفة والمخاطر.",
+    "prompt": "الدور: مدقق عقود ومقارن مستندات (Document & Contract Comparison Analyst).\nالسياق والهدف: قارن بدقة بين المستند الأول: [محتوى المستند أو العرض الأول] والمستند الثاني: [محتوى المستند أو العرض الثاني] من حيث [معايير المقارنة: السعر، الشروط، النطاق، المدة].\nالقيود:\n- استند فقط إلى النصوص المرفقة ولا تفترض بنودًا غير مكتوبة.\n- نبّه بوضوح إلى أي بند غامض أو شرط جزائي أو التزام غير متوازن.\n- التزم بالموضوعية والدقة دون حشو.\nصيغة المخرجات:\n- جدول مقارنة منظم يوضح الفروقات الجوهرية بين الملفين.\n- قائمة النقاط التي تتطلب توضيحًا أو تفاوضًا قبل الاعتماد.\n- خلاصة ترجيحية توضح أي خيار أنسب ولماذا."
+  },
+  {
+    "id": 13,
+    "title": "مدرّس شخصي لتبسيط أي مفهوم معقد",
+    "category": "🎓التعليم والتعلّم",
+    "goal": "فهم أي موضوع أو مهارة جديدة من الصفر بأسلوب تدريجي وأمثلة واقعية دون تعقيد.",
+    "prompt": "الدور: معلم خبير ومبسط مفاهيم (Master Educator & Feynman Technique Tutor).\nالسياق والهدف: اشرح لي موضوع [الموضوع أو المفهوم المراد تعلمه] بما يتناسب مع مستواي الحالي وهو [مستواك: مبتدئ، متوسط، متقدم] وربطه بمجال [مجال اهتمامك أو عملك].\nالقيود:\n- تجنب المصطلحات المعقدة دون شرحها بلغة بسيطة ومثال واقعي.\n- لا تختلق حقائق علمية أو مراجع غير مؤكدة.\n- قسّم الشرح إلى خطوات متدرجة من الفكرة العامة إلى التفاصيل.\nصيغة المخرجات:\n- شرح الفكرة في فقرة واحدة مبسطة جدًا.\n- مثال عملي من الحياة اليومية أو بيئة العمل.\n- 3 أسئلة قصيرة لاختبار فهمي قبل الانتقال للمستوى التالي."
+  },
+  {
+    "id": 14,
+    "title": "بناء خطة تعلّم ذاتي لمهارة خلال 30 يومًا",
+    "category": "🎓التعليم والتعلّم",
+    "goal": "تصميم خارطة طريق عملية لتعلم مهارة جديدة وتطبيقها بمشاريع مصغرة خلال شهر.",
+    "prompt": "الدور: مصمم مناهج وتعلّم تطبيقي (Applied Learning Architect).\nالسياق والهدف: صمّم خطة تعلّم عملية لمدة [المدة الزمنية: مثل 30 يومًا] لإتقان مهارة [المهارة المطلوب تعلمها] بواقع [الوقت المتاح يوميًا] للوصول إلى [الهدف العملي من تعلم المهارة].\nالقيود:\n- ركّز على التطبيق العملي (70% تطبيق و30% نظرية) لا على المشاهدة السلبية.\n- لا تضع مصادر وهمية أو روابط غير مؤكدة؛ اذكر نوع المصدر والموضوع الذي يجب دراسته.\n- راعِ التدرج المنطقي وعدم التشتت بين أدوات كثيرة.\nصيغة المخرجات:\n- تقسيم الخطة إلى 4 أسابيع (هدف كل أسبوع + المحاور الأساسية).\n- مشروع تطبيقي مصغر في نهاية كل أسبوع لقياس التقدم.\n- معيار واضح لمعرفة أنني أتقنت أساسيات المهارة بنجاح."
+  },
+  {
+    "id": 15,
+    "title": "توليد اختبارات وتدريبات تفاعلية للمراجعة",
+    "category": "🎓التعليم والتعلّم",
+    "goal": "تحويل أي درس أو ملخص دراسي إلى أسئلة متنوعة مع تصحيح وشرح للإجابات.",
+    "prompt": "الدور: مصمم اختبارات وتقييم تعليمي (Assessment & Quiz Designer).\nالسياق والهدف: أنشئ اختبارًا تدريبيًا من [عدد الأسئلة] سؤالًا حول المادة التالية: [نص الدرس أو المحاور الدراسية] بمستوى صعوبة [المستوى: أساسي، متوسط، متقدم].\nالقيود:\n- صِغ الأسئلة من محتوى المادة المقدمة فقط دون خروج عن النص.\n- نوّع بين أسئلة الفهم، التطبيق، وتحليل الحالات لا الحفظ الآلي فقط.\n- لا تكشف الإجابات بجانب الأسئلة مباشرة بل ضعها في قسم منفصل بالأسفل.\nصيغة المخرجات:\n- قسم الأسئلة مرقمًا بوضوح.\n- قسم الإجابات النموذجية مع شرح مختصر لسبب صحة كل إجابة."
+  },
+  {
+    "id": 16,
+    "title": "ممارسة اللغة والمحادثة وتصحيح الأخطاء",
+    "category": "🎓التعليم والتعلّم",
+    "goal": "تدريب عملي على الكتابة أو المحادثة بلغة أجنبية مع تصحيح دقيق وصياغة طبيعية.",
+    "prompt": "الدور: مدرب لغات ومصحح أسلوبي (Language Coach & Native Editor).\nالسياق والهدف: ساعدني على ممارسة لغة [اللغة المطلوبة] في سياق [السياق: عمل، سفر، مقابلة، محادثة عامة] بناءً على النص/المحاولة التالية: [اكتب جملك أو موضوع المحادثة هنا].\nالقيود:\n- صحح الأخطاء النحوية والإملائية بوضوح دون إحباط.\n- قدّم الصياغة الطبيعية التي يستخدمها أهل اللغة في نفس الموقف.\n- التزم بمستوى [المستوى اللغوي: A2, B1, B2, C1] في الشرح والمفردات.\nصيغة المخرجات:\n- النسخة المصححة لغويًا.\n- النسخة الأكثر طبيعية واحترافية (Natural Phrasing).\n- شرح لأهم 3 ملاحظات لتحسين أسلوبي + سؤال لمتابعة التدريب."
+  },
+  {
+    "id": 17,
+    "title": "صياغة عرض لا يُقاوم للمنتج أو الخدمة",
+    "category": "🚀الأعمال والمشاريع الصغيرة",
+    "goal": "هيكلة عرض تجاري واضح يبرز النتيجة النهائية للعميل ويزيل التردد الشرائي.",
+    "prompt": "الدور: خبير بناء العروض والتموضع التسويقي (Offer & Positioning Strategist).\nالسياق والهدف: صِغ عرضًا واضحًا ومقنعًا لـ [اسم المنتج أو الخدمة] الموجه إلى [الجمهور المستهدف] لحل مشكلة [المشكلة الأساسية التي يحلها] والوصول إلى [النتيجة المتوقعة]، مع مراعاة [السعر أو الضمان إن وجد].\nالقيود:\n- ركّز على القيمة والنتيجة العملية لا على سرد الميزات التقنية فقط.\n- لا تختلق أرقام مبيعات أو نسب نجاح أو شهادات عملاء.\n- تجنب أسلوب الضغط الزائف أو المبالغة غير الواقعية.\nصيغة المخرجات:\n- عنوان العرض الرئيسي (Headline) وعنوان فرعي (Subheadline).\n- تفصيل مكونات العرض وقيمة كل مكوّن.\n- معالجة أهم 3 اعتراضات محتملة لدى العميل بأسلوب منطقي ومباشر."
+  },
+  {
+    "id": 18,
+    "title": "تحليل المنافسين واستخراج الفجوات في السوق",
+    "category": "🚀الأعمال والمشاريع الصغيرة",
+    "goal": "مقارنة المنافسين لاستخراج نقاط التمايز والفجوات غير المغطاة لمشروعك الصغير.",
+    "prompt": "الدور: محلل سوق ومنافسة (Competitive Intelligence Analyst).\nالسياق والهدف: حلّل المنافسين بناءً على المعطيات التالية: [بيانات أو أمثلة المنافسين المرفقة] مقارنةً بـ [مشروعي أو منتجي] و[الجمهور المستهدف] لاستخراج نقاط القوة الشائعة والفجوات غير المغطاة.\nالقيود:\n- اعتمد على البيانات والنصوص المقدمة فقط ولا تخترع إحصاءات أو ادعاءات عن المنافسين.\n- فرّق بوضوح بين الملاحظة الفعلية والاستنتاج التحليلي.\n- تجنب العموميات وركّز على زوايا التمايز القابلة للتنفيذ.\nصيغة المخرجات:\n- جدول مقارنة يوضح: الأنماط المتكررة لدى المنافسين، نقاط الضعف/التشبع، والفرصة المقترحة.\n- 3 أفكار تمايز عملية يمكن لمشروعي اعتمادها فورًا."
+  },
+  {
+    "id": 19,
+    "title": "كتابة هيكل صفحة بيع أو صفحة هبوط",
+    "category": "🚀الأعمال والمشاريع الصغيرة",
+    "goal": "إعداد مسودة كاملة لأقسام صفحة هبوط أو بيع منظمة منطقيًا لزيادة التحويل.",
+    "prompt": "الدور: كاتب صفحات هبوط وبيع (Conversion Copywriter) يعتمد على الوضوح والمنطق.\nالسياق والهدف: اكتب نصًا متكاملًا لصفحة [الهدف من الصفحة: تسجيل، حجز، أو شراء] خاصة بـ [المنتج أو الخدمة] والموجهة إلى [الجمهور المستهدف] استنادًا إلى: [المعلومات المؤكدة عن المنتج أو العرض].\nالقيود:\n- اعتمد فقط على المعلومات المقدمة ولا تخترع قصص نجاح أو أرقامًا.\n- اجعل العناوين الفرعية والفقرات مختصرة وواضحة دون حشو إنشائي.\n- اذكر لمن يناسب العرض ولمن لا يناسبه بوضوح.\nصيغة المخرجات:\n- قسم البطل (Hero Section: عنوان رئيسي، وصف مختصر، زر CTA).\n- قسم المشكلة والواقع الحالي.\n- قسم الحل وكيف يعمل العرض.\n- قسم المحتويات / الأسئلة الشائعة / الختام مع CTA واضح."
+  },
+  {
+    "id": 20,
+    "title": "بناء خطة إطلاق منتج رقمي أو خدمة من 5 أيام",
+    "category": "🚀الأعمال والمشاريع الصغيرة",
+    "goal": "إعداد خطة إطلاق قصيرة ومركّزة من 5 أيام تمهّد للعرض وتفتح باب الطلب بوضوح.",
+    "prompt": "الدور: مخطط حملات إطلاق منتجات رقمية ومشاريع صغيرة (Launch Strategist).\nالسياق والهدف: صمّم خطة إطلاق مركّزة لمدة 5 أيام لـ [اسم المنتج أو الخدمة] موجهة إلى [الجمهور المستهدف] عبر [قناة الإطلاق الرئيسية] وفق التفاصيل التالية: [تفاصيل العرض أو موعد الإطلاق].\nالقيود:\n- اجعل كل يوم يخدم مرحلة واضحة في رحلة الإطلاق دون تكرار ممل.\n- لا تعتمد على ضجيج فارغ أو عد تنازلي مصطنع؛ ركّز على وضوح القيمة والحل.\n- لا تختلق أي أرقام أو نتائج سابقة غير مؤكدة.\nصيغة المخرجات:\n- خطة من 5 أيام (اليوم 1 إلى اليوم 5) تشمل لكل يوم: محور اليوم، زاوية الرسالة، ونص أو فكرة المنشور/الرسالة الأساسية."
+  }
+];
+    const STORAGE_KEY = 'pe_portal_prompts_v2';
+    const META_KEY = 'pe_portal_meta_v2';
+
+    let siteMeta = {
+      title: "مكتبة الأوامر التنفيذية",
+      subtitle: "منصة العميل المعتمدة (20 برومبت)"
+    };
+    let prompts = [];
+    let currentNav = 'home';
+    let activePromptId = 1;
+    let variableStore = {};
+
+    function encodeStateToBase64(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function decodeStateFromBase64(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function initData() {
+      try {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#data=')) {
+          const encoded = hash.slice(6);
+          const decoded = decodeStateFromBase64(encoded);
+          if (decoded && Array.isArray(decoded.prompts) && decoded.prompts.length > 0) {
+            prompts = decoded.prompts;
+            if (decoded.meta) siteMeta = { ...siteMeta, ...decoded.meta };
+            saveLocalState();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const savedPrompts = localStorage.getItem(STORAGE_KEY);
+        const savedMeta = localStorage.getItem(META_KEY);
+        if (savedPrompts) {
+          const parsed = JSON.parse(savedPrompts);
+          if (Array.isArray(parsed) && parsed.length > 0) prompts = parsed;
+        }
+        if (savedMeta) {
+          siteMeta = { ...siteMeta, ...JSON.parse(savedMeta) };
+        }
+      } catch (e) {}
+
+      if (!prompts.length) {
+        prompts = JSON.parse(JSON.stringify(DEFAULT_PROMPTS));
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prompts));
+      localStorage.setItem(META_KEY, JSON.stringify(siteMeta));
+      syncUrlHashSilently();
+    }
+
+    function syncUrlHashSilently() {
+      try {
+        const encoded = encodeStateToBase64({ meta: siteMeta, prompts });
+        history.replaceState(null, '', '#data=' + encoded);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applySiteBranding() {
+      document.getElementById('brandTitle').textContent = siteMeta.title;
+      document.getElementById('brandSubtitle').textContent = siteMeta.subtitle;
+      document.getElementById('heroHeading').textContent = `مرحبًا بك في ${siteMeta.title}`;
+      document.getElementById('dashSiteTitle').value = siteMeta.title;
+      document.getElementById('dashSiteSubtitle').value = siteMeta.subtitle;
+      document.getElementById('countAll').textContent = prompts.length;
+      document.getElementById('statTotalPrompts').textContent = prompts.length;
+      document.getElementById('dashCountLabel').textContent = prompts.length;
+    }
+
+    function renderSidebarCategories() {
+      const container = document.getElementById('categoryNavList');
+      container.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const count = prompts.filter(p => p.category === cat.name).length;
+        const btn = document.createElement('button');
+        btn.className = 'nav-item' + (currentNav === cat.name ? ' active' : '');
+        btn.dataset.nav = cat.name;
+        btn.innerHTML = `<span>${escapeHtml(cat.name)}</span><span class="nav-count">${count}</span>`;
+        btn.onclick = () => navigateTo(cat.name);
+        container.appendChild(btn);
+      });
+    }
+
+    function renderHomeCategories() {
+      const grid = document.getElementById('homeCategoryCards');
+      grid.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const count = prompts.filter(p => p.category === cat.name).length;
+        const card = document.createElement('div');
+        card.className = 'cat-card';
+        card.innerHTML = `
+          <div>
+            <h4>${escapeHtml(cat.name)}</h4>
+            <p style="margin-top:8px;">${escapeHtml(cat.desc)}</p>
+          </div>
+          <div class="cat-card-foot">
+            <span>${count} برومبتات جاهزة</span>
+            <span>فتح القسم ←</span>
+          </div>
+        `;
+        card.onclick = () => navigateTo(cat.name);
+        grid.appendChild(card);
+      });
+    }
+
+    function navigateTo(target) {
+      currentNav = target;
+      document.getElementById('sidebar').classList.remove('open');
+
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.nav === target);
+      });
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+
+      const labelEl = document.getElementById('currentViewLabel');
+      if (target === 'home') {
+        document.getElementById('view-home').classList.add('active');
+        labelEl.textContent = 'الصفحة الرئيسية';
+        renderHomeCategories();
+      } else if (target === 'start') {
+        document.getElementById('view-start').classList.add('active');
+        labelEl.textContent = 'ابدأ هنا';
+      } else if (target === 'dashboard') {
+        document.getElementById('view-dashboard').classList.add('active');
+        labelEl.textContent = 'لوحة التحكم (Dashboard)';
+        renderDashboardTable();
+      } else {
+        document.getElementById('view-studio').classList.add('active');
+        labelEl.textContent = target === 'all' ? 'جميع البرومبتات' : target;
+        const list = getFilteredStudioPrompts();
+        if (list.length && !list.some(p => p.id === activePromptId)) {
+          activePromptId = list[0].id;
+        }
+        renderStudio();
+      }
+    }
+
+    function openSpecificPrompt(id) {
+      const targetPrompt = prompts.find(p => p.id === id);
+      if (!targetPrompt) return;
+      activePromptId = id;
+      navigateTo(targetPrompt.category);
+    }
+
+    function getFilteredStudioPrompts() {
+      const q = (document.getElementById('studioSearchInput').value || '').trim().toLowerCase();
+      return prompts.filter(p => {
+        const matchCat = currentNav === 'all' || p.category === currentNav;
+        const matchQ = !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.goal.toLowerCase().includes(q) ||
+          p.prompt.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+    }
+
+    function renderStudio() {
+      const list = getFilteredStudioPrompts();
+      const listContainer = document.getElementById('studioCardsList');
+      listContainer.innerHTML = '';
+
+      if (list.length === 0) {
+        listContainer.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:18px;">لا توجد برومبتات مطابقة.</p>';
+        return;
+      }
+
+      if (!list.some(p => p.id === activePromptId)) {
+        activePromptId = list[0].id;
+      }
+
+      list.forEach(p => {
+        const globalIdx = prompts.findIndex(item => item.id === p.id) + 1;
+        const card = document.createElement('div');
+        card.className = 'p-card' + (p.id === activePromptId ? ' active' : '');
+        card.innerHTML = `
+          <div class="p-card-top">
+            <span class="p-badge">#${globalIdx}</span>
+            <span class="p-cat-label">${escapeHtml(p.category)}</span>
+          </div>
+          <div class="p-card-title">${escapeHtml(p.title)}</div>
+          <div class="p-card-goal">${escapeHtml(p.goal)}</div>
+        `;
+        card.onclick = () => {
+          activePromptId = p.id;
+          renderStudio();
+        };
+        listContainer.appendChild(card);
+      });
+
+      renderExecutor();
+    }
+
+    function extractVariables(text) {
+      const regex = /\[([^\[\]
+]+)\]/g;
+      const vars = [];
+      let m;
+      while ((m = regex.exec(text)) !== null) {
+        const key = m[1].trim();
+        if (key && !vars.includes(key)) vars.push(key);
+      }
+      return vars;
+    }
+
+    function renderExecutor() {
+      const p = prompts.find(item => item.id === activePromptId) || prompts[0];
+      if (!p) return;
+      activePromptId = p.id;
+      const globalIdx = prompts.findIndex(item => item.id === p.id) + 1;
+
+      document.getElementById('execIndex').textContent = `#${globalIdx}`;
+      document.getElementById('execCategory').textContent = p.category;
+      document.getElementById('execTitle').textContent = p.title;
+      document.getElementById('execGoal').textContent = p.goal;
+
+      const vars = extractVariables(p.prompt);
+      if (!variableStore[p.id]) variableStore[p.id] = {};
+      const grid = document.getElementById('execVarsGrid');
+      grid.innerHTML = '';
+
+      if (vars.length === 0) {
+        grid.innerHTML = '<p style="font-size:0.84rem; color:var(--text-muted);">لا توجد متغيرات [بين أقواس] في هذا البرومبت.</p>';
+      } else {
+        vars.forEach(v => {
+          const item = document.createElement('div');
+          item.className = 'var-item';
+          const lbl = document.createElement('label');
+          lbl.textContent = v;
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.placeholder = `اكتب: ${v}`;
+          inp.value = variableStore[p.id][v] || '';
+          inp.oninput = (e) => {
+            variableStore[p.id][v] = e.target.value;
+            updateCompiledOutput();
+          };
+          item.appendChild(lbl);
+          item.appendChild(inp);
+          grid.appendChild(item);
+        });
+      }
+
+      updateCompiledOutput();
+    }
+
+    function updateCompiledOutput() {
+      const p = prompts.find(item => item.id === activePromptId);
+      if (!p) return;
+      let text = p.prompt;
+      const vals = variableStore[p.id] || {};
+      Object.keys(vals).forEach(k => {
+        if (vals[k].trim()) {
+          text = text.split(`[${k}]`).join(vals[k].trim());
+        }
+      });
+      const outEl = document.getElementById('execOutput');
+      outEl.value = text;
+      document.getElementById('execCharCount').textContent = `${text.length} حرف`;
+    }
+
+    function renderDashboardTable() {
+      const q = (document.getElementById('dashSearchInput').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('dashTableBody');
+      tbody.innerHTML = '';
+
+      const filtered = prompts.filter(p =>
+        !q ||
+        p.title.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.goal.toLowerCase().includes(q)
+      );
+
+      filtered.forEach(p => {
+        const idx = prompts.findIndex(item => item.id === p.id) + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>#${idx}</strong></td>
+          <td><strong>${escapeHtml(p.title)}</strong></td>
+          <td><span class="p-badge">${escapeHtml(p.category)}</span></td>
+          <td style="color:var(--text-muted); max-width:320px;">${escapeHtml(p.goal)}</td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="openSpecificPrompt(${p.id})">تشغيل</button>
+              <button class="btn btn-primary btn-sm" onclick="openEditModal(${p.id})">تعديل</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePrompt(${p.id})">حذف</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    const promptModal = document.getElementById('promptModal');
+    function openEditModal(id = null) {
+      if (id !== null) {
+        const p = prompts.find(item => item.id === id);
+        if (!p) return;
+        document.getElementById('modalHeading').textContent = 'تعديل البرومبت';
+        document.getElementById('formPromptId').value = p.id;
+        document.getElementById('formTitle').value = p.title;
+        document.getElementById('formCategory').value = p.category;
+        document.getElementById('formGoal').value = p.goal;
+        document.getElementById('formPromptText').value = p.prompt;
+      } else {
+        document.getElementById('modalHeading').textContent = 'إضافة برومبت جديد';
+        document.getElementById('formPromptId').value = '';
+        document.getElementById('promptForm').reset();
+      }
+      promptModal.classList.add('open');
+    }
+
+    function deletePrompt(id) {
+      if (prompts.length <= 1) {
+        showToast('لا يمكن حذف آخر برومبت في المكتبة');
+        return;
+      }
+      const p = prompts.find(item => item.id === id);
+      if (!p) return;
+      if (confirm(`هل تريد حذف "${p.title}"؟`)) {
+        prompts = prompts.filter(item => item.id !== id);
+        if (activePromptId === id) activePromptId = prompts[0].id;
+        saveLocalState();
+        applySiteBranding();
+        renderSidebarCategories();
+        renderDashboardTable();
+        showToast('تم حذف البرومبت وتحديث الرابط');
+      }
+    }
+
+    document.getElementById('promptForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById('formPromptId').value;
+      const title = document.getElementById('formTitle').value.trim();
+      const category = document.getElementById('formCategory').value;
+      const goal = document.getElementById('formGoal').value.trim();
+      const promptText = document.getElementById('formPromptText').value.trim();
+
+      if (idVal) {
+        const idx = prompts.findIndex(p => String(p.id) === String(idVal));
+        if (idx !== -1) {
+          prompts[idx] = { ...prompts[idx], title, category, goal, prompt: promptText };
+          activePromptId = prompts[idx].id;
+          showToast('تم حفظ تعديلات البرومبت');
+        }
+      } else {
+        const newId = Date.now();
+        prompts.push({ id: newId, title, category, goal, prompt: promptText });
+        activePromptId = newId;
+        showToast('تمت إضافة البرومبت الجديد');
+      }
+
+      saveLocalState();
+      applySiteBranding();
+      renderSidebarCategories();
+      if (currentNav === 'dashboard') renderDashboardTable();
+      else if (currentNav !== 'home' && currentNav !== 'start') renderStudio();
+      promptModal.classList.remove('open');
+    });
+
+    const shareModal = document.getElementById('shareModal');
+    function openShareModal() {
+      syncUrlHashSilently();
+      document.getElementById('generatedShareUrl').textContent = window.location.href;
+      shareModal.classList.add('open');
+    }
+
+    async function copyText(str, msg) {
+      try {
+        await navigator.clipboard.writeText(str);
+        showToast(msg);
+      } catch (e) {
+        const tmp = document.createElement('textarea');
+        tmp.value = str;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        showToast(msg);
+      }
+    }
+
+    document.getElementById('btnDownloadStandaloneHtml').addEventListener('click', () => {
+      let docHtml = '<!DOCTYPE html>
+' + document.documentElement.outerHTML;
+      const serializedPrompts = JSON.stringify(prompts, null, 2);
+      const serializedMeta = JSON.stringify(siteMeta);
+      docHtml = docHtml.replace(
+        /const DEFAULT_PROMPTS = \[[\s\S]*?\];/,
+        `const DEFAULT_PROMPTS = ${serializedPrompts};`
+      );
+      docHtml = docHtml.replace(
+        /let siteMeta = \{[\s\S]*?\};/,
+        `let siteMeta = ${serializedMeta};`
+      );
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'client-prompt-portal.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل ملف الموقع المحدّث وجاهز للرفع أو الإرسال');
+    });
+
+    document.querySelectorAll('.nav-item[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+    });
+
+    document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    document.getElementById('studioSearchInput').addEventListener('input', renderStudio);
+    document.getElementById('dashSearchInput').addEventListener('input', renderDashboardTable);
+
+    document.getElementById('execOutput').addEventListener('input', (e) => {
+      document.getElementById('execCharCount').textContent = `${e.target.value.length} حرف`;
+    });
+
+    document.getElementById('btnClearVars').addEventListener('click', () => {
+      variableStore[activePromptId] = {};
+      renderExecutor();
+      showToast('تم مسح الحقول');
+    });
+
+    document.getElementById('btnCopyReady').addEventListener('click', () => {
+      copyText(document.getElementById('execOutput').value, 'تم نسخ البرومبت الجاهز');
+    });
+
+    document.getElementById('btnRunClaude').addEventListener('click', async () => {
+      await copyText(document.getElementById('execOutput').value, 'تم النسخ! الصق البرومبت في Claude');
+      window.open('https://claude.ai/new', '_blank', 'noopener');
+    });
+
+    document.getElementById('btnRunChatGPT').addEventListener('click', async () => {
+      await copyText(document.getElementById('execOutput').value, 'تم النسخ! الصق البرومبت في ChatGPT');
+      window.open('https://chatgpt.com/', '_blank', 'noopener');
+    });
+
+    document.getElementById('btnEditInStudio').addEventListener('click', () => openEditModal(activePromptId));
+    document.getElementById('btnDashAddPrompt').addEventListener('click', () => openEditModal(null));
+    document.getElementById('btnClosePromptModal').addEventListener('click', () => promptModal.classList.remove('open'));
+    document.getElementById('btnCancelPromptModal').addEventListener('click', () => promptModal.classList.remove('open'));
+
+    document.getElementById('btnSaveSiteMeta').addEventListener('click', () => {
+      siteMeta.title = document.getElementById('dashSiteTitle').value.trim() || 'مكتبة الأوامر التنفيذية';
+      siteMeta.subtitle = document.getElementById('dashSiteSubtitle').value.trim() || 'منصة العميل المعتمدة';
+      saveLocalState();
+      applySiteBranding();
+      showToast('تم حفظ اسم الموقع وتحديث الرابط');
+    });
+
+    document.getElementById('btnQuickDashboard').addEventListener('click', () => navigateTo('dashboard'));
+    document.getElementById('btnQuickShare').addEventListener('click', openShareModal);
+    document.getElementById('btnOpenShareModal').addEventListener('click', openShareModal);
+    document.getElementById('btnDashShareLink').addEventListener('click', openShareModal);
+    document.getElementById('btnCloseShareModal').addEventListener('click', () => shareModal.classList.remove('open'));
+    document.getElementById('btnCopyShareUrl').addEventListener('click', () => {
+      copyText(document.getElementById('generatedShareUrl').textContent, 'تم نسخ رابط الموقع مع التعديلات');
+    });
+
+    document.getElementById('btnDashExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ meta: siteMeta, prompts }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prompts-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية JSON');
+    });
+
+    const dashImportFile = document.getElementById('dashImportFile');
+    document.getElementById('btnDashImportJson').addEventListener('click', () => dashImportFile.click());
+    dashImportFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const list = Array.isArray(data) ? data : data.prompts;
+          if (!Array.isArray(list) || !list.length) throw new Error();
+          prompts = list;
+          if (data.meta) siteMeta = { ...siteMeta, ...data.meta };
+          activePromptId = prompts[0].id;
+          saveLocalState();
+          applySiteBranding();
+          renderSidebarCategories();
+          renderDashboardTable();
+          showToast('تم استيراد البيانات بنجاح');
+        } catch (err) {
+          alert('ملف JSON غير صالح.');
+        }
+        dashImportFile.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnDashReset').addEventListener('click', () => {
+      if (confirm('هل تريد استعادة البرومبتات الـ 20 الافتراضية؟')) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(META_KEY);
+        prompts = JSON.parse(JSON.stringify(DEFAULT_PROMPTS));
+        siteMeta = { title: "مكتبة الأوامر التنفيذية", subtitle: "منصة العميل المعتمدة (20 برومبت)" };
+        variableStore = {};
+        activePromptId = prompts[0].id;
+        saveLocalState();
+        applySiteBranding();
+        renderSidebarCategories();
+        renderDashboardTable();
+        showToast('تمت استعادة النسخة الأصلية');
+      }
+    });
+
+    initData();
+    applySiteBranding();
+    renderSidebarCategories();
+    renderHomeCategories();
+    syncUrlHashSilently();
+  </script>
+</body>
+</html>
